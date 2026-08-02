@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEenvío — {% block titulo %}Panel{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div id="app-shell" class="screen active">
+
+    <div class="mobile-topbar">
+    <div class="logo"><div class="logo-icon"><img src="{% static 'img/logo-icon.png' %}" alt="TEenvío"></div><div>TE<span class="envio">envío</span></div></div>
+    <button class="hamburger" id="mobile-menu-btn">☰</button>
+    </div>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <aside class="sidebar">
+    <div class="logo"><div class="logo-icon"><img src="{% static 'img/logo-icon.png' %}" alt="TEenvío"></div><div>TE<span class="envio">envío</span></div></div>
+
+    <nav class="side-nav">
+    <a class="nav-item {% if request.resolver_match.url_name == 'inicio' %}active{% endif %}" href="{% url 'inicio' %}"><span class="ic">⌂</span> Inicio</a>
+    <a class="nav-item {% if request.resolver_match.url_name == 'nueva_recarga' %}active{% endif %}" href="{% url 'nueva_recarga' %}"><span class="ic">＋</span> Nueva recarga</a>
+    <a class="nav-item {% if request.resolver_match.url_name == 'historial' %}active{% endif %}" href="{% url 'historial' %}">
+    <span class="ic">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6"></line>
+        <line x1="8" y1="12" x2="21" y2="12"></line>
+        <line x1="8" y1="18" x2="21" y2="18"></line>
+        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+    </span> Historial
+    </a>
+    <a class="nav-item {% if request.resolver_match.url_name == 'clientes' %}active{% endif %}" href="{% url 'clientes' %}">
+    <span class="ic">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+    </span> Clientes
+    </a>
+</nav>
+
+    <div class="sidebar-foot">
+        <div class="user-chip">
+        <div class="avatar">{{ request.user.username|slice:":1"|upper }}</div>
+        <div class="user-info">
+            <div class="n">{{ request.user.username }}</div>
+            <div class="r">Dueño · acceso único</div>
+        </div>
+        </div>
+        <form method="post" action="{% url 'logout' %}" style="margin-top:10px;">
+        {% csrf_token %}
+        <button type="submit" class="nav-item" style="width:100%; border:none; cursor:pointer;">⏻ Cerrar sesión</button>
+        </form>
+    </div>
+    </aside>
+
+    <main>
+    {% block contenido %}{% endblock %}
+    </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{% extends 'recargas/base.html' %}
+{% load static %}
+
+{% block titulo %}Recibo{% endblock %}
+
+{% block contenido %}
+<div class="page-head">
+    <div>
+    <div class="eyebrow">Panel · recibo generado</div>
+    <h1>Recarga registrada con éxito</h1>
+    </div>
+    <a href="{% url 'nueva_recarga' %}" class="btn-primary">+ Nueva recarga</a>
+</div>
+
+<div style="display:flex; justify-content:center;">
+    <div id="ticket-holder"></div>
+</div>
+
+<div style="display:flex; justify-content:center; gap:12px; margin-top:20px;">
+    <a href="{% url 'historial' %}" class="btn-ghost">Ver historial</a>
+    <button type="button" class="btn-primary" onclick="descargarPDF()">⤓ Descargar PDF</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const recargaData = {
+    cliente: "{{ recarga.cliente.nombre|escapejs }}",
+    tel: "{{ recarga.cliente.telefono|escapejs }}",
+    tipo: "{% if recarga.tiene_bono %}bono{% else %}normal{% endif %}",
+    monto: {{ recarga.monto }},
+    bonoNombre: "{{ recarga.nombre_paquete|escapejs }}",
+    bonoHorario: "{{ recarga.detalle_bono|escapejs }}",
+    fecha: "{{ recarga.fecha_hora|date:'c' }}",
+    ref: "{{ recarga.numero_referencia }}"
+    };
+
+    document.getElementById('ticket-holder').innerHTML = buildTicketHTML(recargaData, {compact:false, status:'completed'});
+
+    window.descargarPDF = function () {
+    const el = document.querySelector('#ticket-holder .ticket-wrap');
+    if (!el) return;
+
+    html2canvas(el, {scale:2, backgroundColor:null}).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const w = canvas.width / 2, h = canvas.height / 2;
+        const pdf = new jsPDF({orientation:'portrait', unit:'pt', format:[w, h]});
+        pdf.addImage(imgData, 'PNG', 0, 0, w, h);
+        pdf.save("Recibo recarga {{ recarga.numero_referencia }}.pdf");
+
+        mostrarMensajeDescarga();
+    });
+    };
+
+    function mostrarMensajeDescarga() {
+    const aviso = document.createElement('div');
+    aviso.textContent = '✓ Recibo descargado correctamente';
+    aviso.style.cssText = `
+        position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+        background: var(--navy); color: #fff; padding: 13px 22px;
+        font-family: 'Manrope', sans-serif; font-weight: 600; font-size: 14.5px;
+        box-shadow: 0 14px 28px -12px rgba(15,46,76,.5); z-index: 100;
+    `;
+    document.body.appendChild(aviso);
+    setTimeout(() => aviso.remove(), 2800);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'recargas/base.html' %}
+{% load static %}
+
+{% block titulo %}{{ cliente.nombre }}{% endblock %}
+
+{% block contenido %}
+<div class="page-head">
+    <div>
+    <div class="eyebrow">Panel · ficha de cliente</div>
+    <h1>{{ cliente.nombre }}</h1>
+    <p>{{ cliente.telefono }} · cliente desde {{ cliente.fecha_registro|date:"d/m/Y" }}</p>
+    </div>
+    <a class="btn-ghost" href="{% url 'clientes' %}">← Volver a clientes</a>
+</div>
+
+<div class="stats" style="grid-template-columns:1fr 1fr;">
+    <div class="stat-card c1">
+    <div class="label">Total recargado</div>
+    <div class="value">{{ total }} CUP</div>
+    </div>
+    <div class="stat-card c3">
+    <div class="label">Cantidad de recargas</div>
+    <div class="value">{{ recargas|length }}</div>
+    </div>
+</div>
+
+<div class="table-panel">
+    <table>
+    <thead>
+        <tr>
+        <th>Tipo</th>
+        <th>Monto</th>
+        <th>Referencia</th>
+        <th>Fecha</th>
+        <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in recargas %}
+        <tr>
+        <td>
+            {% if r.tiene_bono %}
+            <span class="badge bono">Bono</span>
+            {% else %}
+            <span class="badge normal">Normal</span>
+            {% endif %}
+        </td>
+        <td class="amount-cell">{{ r.monto }} CUP</td>
+        <td class="ref-cell">{{ r.numero_referencia }}</td>
+        <td class="date-cell">{{ r.fecha_hora|date:"d/m/Y H:i" }}</td>
+        <td class="row-actions">
+            <a href="{% url 'recibo' r.id %}" class="icon-btn" title="Ver recibo">🧾</a>
+        </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center; padding:30px; color:var(--slate);">Este cliente no tiene recargas.</td></tr>
+        {% endfor %}
+    </tbody>
+    </table>
+</div>
+{% endblock %}

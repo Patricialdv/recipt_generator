@@ -1,0 +1,56 @@
+{% extends 'recargas/base.html' %}
+{% load static %}
+
+{% block titulo %}Inicio{% endblock %}
+
+{% block contenido %}
+<div class="page-head">
+    <div>
+    <div class="eyebrow">Panel · hoy</div>
+    <h1>Bienvenido {{ request.user.username }}, vamos a trabajar</h1>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="stat-card c1">
+    <div class="label">Recargas hoy</div>
+    <div class="value">{{ cantidad_hoy }}</div>
+    </div>
+    <div class="stat-card c2">
+    <div class="label">Monto recargado hoy</div>
+    <div class="value">{{ total_hoy }} CUP</div>
+    </div>
+    <div class="stat-card c3">
+    <div class="label">Monto recargado este mes</div>
+    <div class="value">{{ total_mes }} CUP</div>
+    </div>
+    <div class="stat-card c4">
+    <div class="label">Clientes totales</div>
+    <div class="value">{{ total_clientes }}</div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+    <h2>Recargas recientes</h2>
+    <button class="see-all" onclick="window.location.href='{% url 'historial' %}'">Ver todas</button>
+    </div>
+    {% for r in recientes %}
+    <div class="tx-row">
+    <div class="tx-left">
+        <div class="tx-ic">{% if r.tiene_bono %}🎁{% else %}📶{% endif %}</div>
+        <div class="tx-info">
+        <div class="name">{{ r.cliente.nombre }}</div>
+        <div class="meta">{{ r.cliente.telefono }}</div>
+        </div>
+    </div>
+    <div class="tx-right">
+        <div class="tx-amount">{{ r.monto }} CUP</div>
+        <div class="tx-status"><span class="dot"></span> {{ r.fecha_hora|date:"d/m H:i" }}</div>
+    </div>
+    </div>
+    {% empty %}
+    <div style="padding:30px; text-align:center; color:var(--slate);">Aún no hay recargas registradas.</div>
+    {% endfor %}
+</div>
+{% endblock %}

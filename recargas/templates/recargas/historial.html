@@ -1,0 +1,95 @@
+{% extends 'recargas/base.html' %}
+{% load static %}
+
+{% block titulo %}Historial{% endblock %}
+
+{% block contenido %}
+<div class="page-head">
+    <div>
+    <div class="eyebrow">Panel · historial</div>
+    <h1>Historial de recargas</h1>
+    </div>
+    <a class="btn-primary" href="{% url 'nueva_recarga' %}">+ Nueva recarga</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <div class="f-field search">
+    <label>Cliente</label>
+    <input type="text" name="cliente" value="{{ cliente_q }}" placeholder="Nombre o teléfono">
+    </div>
+    <div class="f-field">
+    <label>Desde</label>
+    <input type="date" name="desde" value="{{ fecha_desde }}">
+    </div>
+    <div class="f-field">
+    <label>Hasta</label>
+    <input type="date" name="hasta" value="{{ fecha_hasta }}">
+    </div>
+    <div class="f-field">
+    <label>Tipo</label>
+    <select name="tipo">
+        <option value="" {% if not tipo %}selected{% endif %}>Todas</option>
+        <option value="normal" {% if tipo == 'normal' %}selected{% endif %}>Normal</option>
+        <option value="bono" {% if tipo == 'bono' %}selected{% endif %}>Con bono</option>
+    </select>
+    </div>
+    <div class="f-field amounts">
+    <label>Monto</label>
+    <input type="number" name="monto_min" value="{{ monto_min }}" placeholder="Min">
+    <span class="to">a</span>
+    <input type="number" name="monto_max" value="{{ monto_max }}" placeholder="Max">
+    </div>
+    <input type="hidden" name="orden" value="{{ orden }}">
+    <button type="submit" class="btn-primary">Filtrar</button>
+    <a href="{% url 'historial' %}" class="btn-clear">Limpiar filtros</a>
+</form>
+
+<div class="table-panel">
+    <table>
+    <thead>
+        <tr>
+        <th>Cliente</th>
+        <th>Tipo</th>
+        <th>
+            <a href="?{{ request.GET.urlencode }}&orden={% if orden == 'monto' %}-monto{% else %}monto{% endif %}" style="color:inherit;">
+            Monto <span class="arrow">{% if orden == 'monto' %}▲{% elif orden == '-monto' %}▼{% endif %}</span>
+            </a>
+        </th>
+        <th>Referencia</th>
+        <th>
+            <a href="?{{ request.GET.urlencode }}&orden={% if orden == 'fecha_hora' %}-fecha_hora{% else %}fecha_hora{% endif %}" style="color:inherit;">
+            Fecha <span class="arrow">{% if orden == 'fecha_hora' %}▲{% elif orden == '-fecha_hora' %}▼{% endif %}</span>
+            </a>
+        </th>
+        <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in recargas %}
+        <tr>
+        <td>
+            <div class="cli-name">{{ r.cliente.nombre }}</div>
+            <div class="cli-tel">{{ r.cliente.telefono }}</div>
+        </td>
+        <td>
+            {% if r.tiene_bono %}
+            <span class="badge bono">Bono</span>
+            {% else %}
+            <span class="badge normal">Normal</span>
+            {% endif %}
+        </td>
+        <td class="amount-cell">{{ r.monto }} CUP</td>
+        <td class="ref-cell">{{ r.numero_referencia }}</td>
+        <td class="date-cell">{{ r.fecha_hora|date:"d/m/Y H:i" }}</td>
+        <td class="row-actions">
+            <a href="{% url 'recibo' r.id %}" class="icon-btn" title="Ver recibo">🧾</a>
+        </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center; padding:30px; color:var(--slate);">Aún no hay recargas registradas.</td></tr>
+        {% endfor %}
+    </tbody>
+    </table>
+    <div class="table-foot">{{ recargas|length }} resultado{{ recargas|length|pluralize }}</div>
+</div>
+{% endblock %}
