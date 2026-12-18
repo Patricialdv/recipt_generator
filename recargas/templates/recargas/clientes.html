@@ -1,0 +1,44 @@
+{% extends 'recargas/base.html' %}
+{% load static %}
+
+{% block titulo %}Clientes{% endblock %}
+
+{% block contenido %}
+<div class="page-head">
+    <div>
+    <div class="eyebrow">Panel · clientes</div>
+    <h1>Clientes</h1>
+    </div>
+    <a class="btn-primary" href="{% url 'nueva_recarga' %}">+ Nueva recarga</a>
+</div>
+
+<div class="table-panel">
+    <table>
+    <thead>
+        <tr>
+        <th>Nombre</th>
+        <th>Teléfono</th>
+        <th>Primera recarga</th>
+        <th>Total recargado</th>
+        <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in clientes %}
+        <tr>
+        <td class="cli-name">{{ c.nombre }}</td>
+        <td class="cli-tel">{{ c.telefono }}</td>
+        <td class="date-cell">{{ c.fecha_registro|date:"d/m/Y" }}</td>
+        <td class="amount-cell">{{ c.total_recargado|default:0 }} CUP</td>
+        <td class="row-actions">
+            <a href="{% url 'detalle_cliente' c.id %}" class="icon-btn" title="Ver historial">👁</a>
+        </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center; padding:30px; color:var(--slate);">Aún no hay clientes registrados.</td></tr>
+        {% endfor %}
+    </tbody>
+    </table>
+    <div class="table-foot">{{ clientes|length }} cliente{{ clientes|length|pluralize }}</div>
+</div>
+{% endblock %}

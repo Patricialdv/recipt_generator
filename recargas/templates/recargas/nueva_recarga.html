@@ -1,0 +1,105 @@
+{% extends 'recargas/base.html' %}
+{% load static %}
+
+{% block titulo %}Nueva recarga{% endblock %}
+
+{% block contenido %}
+<div class="page-head">
+    <div>
+    <div class="eyebrow">Panel · nueva recarga</div>
+    <h1>Registrar recarga</h1>
+    <p>Completa los datos y genera el recibo automáticamente al guardar.</p>
+    </div>
+</div>
+
+<div class="form-layout">
+    <div class="panel">
+    <div class="panel-head"><h2>Datos de la recarga</h2></div>
+    <form method="post" id="recarga-form">
+        {% csrf_token %}
+        <fieldset>
+        <legend><span class="n">1</span> Datos del cliente</legend>
+        <div class="grid2">
+            <div class="field">
+            <label>Nombre del cliente</label>
+            <input id="in-nombre" name="nombre_cliente" type="text" placeholder="Maria Elena Suárez" value="{{ form.nombre_cliente.value|default:'' }}">
+            {% if form.nombre_cliente.errors %}<div class="error-msg show">⚠ {{ form.nombre_cliente.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="field">
+            <label>Teléfono</label>
+            <input id="in-tel" name="telefono" type="text" placeholder="+53 5 412 8890" value="{{ form.telefono.value|default:'' }}">
+            {% if form.telefono.errors %}<div class="error-msg show">⚠ {{ form.telefono.errors.0 }}</div>{% endif %}
+            </div>
+        </div>
+        </fieldset>
+
+        <fieldset>
+        <legend><span class="n">2</span> Tipo de recarga</legend>
+        <div class="type-toggle">
+            <label class="type-opt normal active" onclick="setTipo('normal')">
+            <input type="radio" name="tipo" value="normal" checked>
+            <div class="ic">📶</div>
+            <div><div class="t">Normal</div><div class="d">Recarga de saldo simple</div></div>
+            </label>
+            <label class="type-opt bono" onclick="setTipo('bono')">
+            <input type="radio" name="tipo" value="bono">
+            <div class="ic">🎁</div>
+            <div><div class="t">Bono</div><div class="d">Paquete con datos / bono</div></div>
+            </label>
+        </div>
+
+        <div class="bono-panel" id="bono-panel">
+            <div class="tag">📦 Detalle del bono</div>
+            <div class="grid2">
+            <div class="field">
+                <label>Nombre del bono</label>
+                <input id="in-bono-nombre" name="bono_nombre" type="text" placeholder="×5 Saldo + Datos ilimitados">
+            </div>
+            <div class="field">
+            <label>Horario</label>
+            <input id="in-bono-horario" name="bono_horario" type="text" placeholder="Ej: 12:00 a.m. a 7:00 a.m.">
+            </div>
+        </div>
+        <div class="field">
+            <label>Vigencia</label>
+            <input id="in-bono-vigencia" name="bono_vigencia" type="text" placeholder="Ej: 30 días">
+        </div>
+        </div>
+        {% if form.bono_nombre.errors %}<div class="error-msg show">⚠ {{ form.bono_nombre.errors.0 }}</div>{% endif %}
+        </fieldset>
+
+        <fieldset>
+        <legend><span class="n">3</span> Monto</legend>
+        <div class="field">
+            <label>Monto de la recarga</label>
+            <div class="amount-input">
+            <span class="suffix">CUP</span>
+            <input id="in-monto" name="monto" type="text" placeholder="450" value="{{ form.monto.value|default:'' }}">
+            </div>
+            {% if form.monto.errors %}<div class="error-msg show">⚠ {{ form.monto.errors.0 }}</div>{% endif %}
+        </div>
+        </fieldset>
+
+        <fieldset>
+        <legend><span class="n">4</span> Notas (opcional)</legend>
+        <div class="field">
+            <textarea id="in-notas" name="notas" rows="3" placeholder="Alguna aclaración sobre esta recarga…">{{ form.notas.value|default:'' }}</textarea>
+        </div>
+        </fieldset>
+
+        <div class="btn-row">
+        <a href="{% url 'inicio' %}" class="btn-ghost">Cancelar</a>
+        <button type="submit" class="btn-primary">Generar recibo →</button>
+        </div>
+    </form>
+    </div>
+
+    <div class="panel">
+    <div class="panel-head"><h2>Vista previa del recibo</h2></div>
+    <div style="padding:22px;">
+        <div id="preview-ticket-holder"></div>
+        <div class="preview-hint" style="margin-top:16px;">se actualiza en vivo</div>
+    </div>
+    </div>
+</div>
+{% endblock %}
